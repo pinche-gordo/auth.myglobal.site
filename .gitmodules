@@ -1,0 +1,3 @@
+[submodule "liquid-auth"]
+	path = liquid-auth
+	url = https://github.com/pinche-gordo/liquid-auth.git

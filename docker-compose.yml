@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  liquid-auth:
+    build:
+      context: ./liquid-auth
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - mongo
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: auth-redis
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7.0
+    container_name: auth-mongo
+    environment:
+      MONGO_INITDB_DATABASE: ${DB_NAME:-fido}
+      MONGO_INITDB_ROOT_USERNAME: ${DB_USERNAME:-algorand}
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD:-algorand}
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
+  redis-data:

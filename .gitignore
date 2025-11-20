@@ -1,0 +1,17 @@
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules
+dist
+
+# Data volumes
+mongo-data/
+redis-data/
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
