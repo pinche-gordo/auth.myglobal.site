@@ -1,0 +1,4 @@
+protected-mode yes
+requirepass CHANGE_ME
+bind 0.0.0.0
+appendonly yes

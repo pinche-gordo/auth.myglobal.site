@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Redis configuration
+redis.conf
+!redis.conf.example
+
 # Dependencies and build output
 node_modules
 dist
@@ -15,3 +19,7 @@ redis-data/
 .DS_Store
 .idea/
 .vscode/
+
+# Local history / tooling artifacts
+.history/
+package-lock.json

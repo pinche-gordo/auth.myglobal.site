@@ -21,6 +21,7 @@ Choose one:
 1) Copy `.env.example` to `.env`.
 2) Set `HOSTNAME=auth.myglobal.site` and `ORIGIN=https://auth.myglobal.site`.
 3) Set DB credentials and any other overrides (SENTRY_DNS, Redis password, etc.).
+4) Set `CORS_ALLOWED_ORIGINS` to a comma-separated list of frontend URLs that may call LiquidAuth (defaults to `ORIGIN` if unset).
 
 ## Run locally
 ```bash
@@ -38,3 +39,21 @@ Service listens on port `3000` by default.
 - Keep `.env` out of Git; only `.env.example` is tracked.
 - For other domains, change `HOSTNAME`/`ORIGIN` and your reverse-proxy target.
 - If you need docs/ngrok, use the upstream `docker-compose.yml` in `liquid-auth` instead of this trimmed production stack.
+
+## WebAuthn sign-in smoke test
+Use the scripted flow in `scripts/webauthn-signin.mjs` anytime you change Docker/env settings to make sure the LiquidAuth sign-on path still works end-to-end.
+
+1. Ensure `docker compose ps` shows the stack running and healthy.
+2. From the repo root run:
+   ```bash
+   node scripts/webauthn-signin.mjs
+   ```
+   (Optional) override the target URL with `LIQUID_AUTH_URL=http://127.0.0.1:13100`.
+
+What the script does:
+- Seeds Mongo (via `docker exec auth-mongo mongosh …`) with a disposable wallet + credential.
+- Calls `POST /assertion/request/:credId`, captures the issued cookie, and crafts a valid WebAuthn assertion.
+- Posts the assertion to `POST /assertion/response` and prints the API result.
+- Cleans up the temporary user and session documents, even on failure.
+
+If the script exits with a non-zero status, inspect the logged step that failed—most issues are either the stack being down or Redis/Mongo credentials not matching `.env`.

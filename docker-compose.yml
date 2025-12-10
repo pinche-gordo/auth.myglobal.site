@@ -7,20 +7,45 @@ services:
     env_file:
       - .env
     depends_on:
-      - redis
-      - mongo
+      redis:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
     ports:
-      - "3000:3000"
+      - "13100:3000"
     restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:3000/docs > /dev/null || exit 1",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - liquidnet
+      - default
 
   redis:
     image: redis:7
     container_name: auth-redis
+    env_file:
+      - .env
     volumes:
       - redis-data:/data
-    ports:
-      - "6379:6379"
+      - ./redis.conf:/usr/local/etc/redis/redis.conf:ro
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "$$REDIS_PASSWORD", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - liquidnet
 
   mongo:
     image: mongo:7.0
@@ -31,10 +56,25 @@ services:
       MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD:-algorand}
     volumes:
       - mongo-data:/data/db
-    ports:
-      - "27017:27017"
     restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mongosh --quiet --username \"$${MONGO_INITDB_ROOT_USERNAME}\" --password \"$${MONGO_INITDB_ROOT_PASSWORD}\" --authenticationDatabase admin --eval \"db.adminCommand('ping')\" || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - liquidnet
 
 volumes:
   mongo-data:
   redis-data:
+
+networks:
+  liquidnet:
+    driver: bridge
+    internal: true
